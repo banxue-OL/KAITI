@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>智能开题报告生成器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            padding: 1rem;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            padding: 1.2rem;
+            text-align: center;
+            color: white;
+        }
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 260px;
+            gap: 1.5rem;
+            padding: 1.5rem;
+        }
+        /* 全新使用说明卡片 */
+        .notice-card {
+            background: #eff6ff;
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.2rem;
+            border-left: 4px solid #3b82f6;
+            font-size: 0.95rem;
+            grid-column: 1 / -1;
+        }
+        .notice-card p {
+            margin: 0.5rem 0;
+            display: flex;
+            align-items: center;
+        }
+        .notice-card .icon {
+            margin-right: 8px;
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+        .notice-card a {
+            color: #1d4ed8;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .notice-card a:hover {
+            text-decoration: underline;
+        }
+        /* 必填项大框 */
+        .required-section {
+            border: 2px solid #3b82f6;
+            border-radius: 12px;
+            padding: 1.2rem;
+            margin-bottom: 1.2rem;
+            position: relative;
+            background: #f8fafc;
+        }
+        .required-title {
+            position: absolute;
+            top: -12px;
+            left: 15px;
+            background: white;
+            padding: 0 10px;
+            font-weight: 600;
+            color: #1e40af;
+            font-size: 0.95rem;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.8rem;
+            margin-bottom: 0.8rem;
+        }
+        .input-group {
+            background: white;
+            border-radius: 8px;
+            padding: 0.7rem;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+        }
+        .input-group:hover {
+            border-color: #93c5fd;
+        }
+        .input-group label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 0.4rem;
+            color: #1e293b;
+            font-size: 0.9rem;
+        }
+        .tip-text {
+            font-size: 0.75rem;
+            color: #64748b;
+            font-weight: normal;
+            margin-left: 5px;
+        }
+        /* 收窄输入框，去掉多余空白 */
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 0.5rem 0.7rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            background: #f8fafc;
+            height: 36px;
+            transition: all 0.2s;
+        }
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.4rem;
+            margin-bottom: 0.3rem;
+        }
+        .options-grid label {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-weight: normal;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            height: 24px;
+            cursor: pointer;
+        }
+        .options-grid input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #3b82f6;
+        }
+        .other-input {
+            margin-top: 0.4rem;
+            padding: 0.45rem 0.7rem !important;
+            height: 32px !important;
+        }
+        .row-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin: 1rem 0 1.2rem 0;
+            justify-content: center;
+        }
+        /* 现代化渐变按钮 */
+        button {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            color: white;
+            border: none;
+            padding: 0.9rem 3rem;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            padding: 0.7rem 2rem;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+        }
+        .btn-secondary:hover:not(:disabled) {
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
+        }
+        .result-card {
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 0.8rem;
+            white-space: pre-wrap;
+            font-family: 'SimSun', serif;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        /* 合并后的评估+建议卡片 */
+        .eval-advice-card {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 0.8rem 0;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        .eval-overview {
+            font-weight: 600;
+            margin-bottom: 0.7rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px dashed #fbbf24;
+            font-size: 1rem;
+        }
+        .eval-dimensions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.6rem;
+            margin-bottom: 0.7rem;
+        }
+        .eval-item {
+            background: white;
+            padding: 0.6rem;
+            border-radius: 6px;
+            border-left: 3px solid #f59e0b;
+        }
+        .eval-item h5 {
+            color: #92400e;
+            margin-bottom: 0.2rem;
+            font-size: 0.85rem;
+        }
+        .advice-section {
+            padding-top: 0.5rem;
+            border-top: 1px dashed #fbbf24;
+        }
+        .advice-section h5 {
+            color: #92400e;
+            margin-bottom: 0.4rem;
+            font-size: 0.85rem;
+        }
+        .ref-list {
+            background: #f1f5f9;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 0.8rem;
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+        .ref-list a {
+            color: #1e40af;
+            text-decoration: none;
+        }
+        .ref-list a:hover {
+            text-decoration: underline;
+        }
+        .loading {
+            text-align: center;
+            padding: 1.5rem;
+            display: none;
+            font-size: 0.95rem;
+        }
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e2e8f0;
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 0.8rem auto;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        /* 侧边栏全新样式 */
+        .sidebar {
+            position: sticky;
+            top: 1.5rem;
+            height: calc(100vh - 9rem);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .sidebar-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.2rem;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            flex: 1;
+        }
+        .sidebar-card h4 {
+            color: #1e40af;
+            margin-bottom: 0.8rem;
+            text-align: center;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 0.5rem;
+        }
+        .usage-notes {
+            font-size: 0.85rem;
+            color: #475569;
+            line-height: 1.5;
+        }
+        .usage-notes p {
+            margin: 0.4rem 0;
+            white-space: normal;
+        }
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.7rem;
+            margin-top: 0.6rem;
+        }
+        .contact-item {
+            background: #f8fafc;
+            padding: 0.6rem;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .contact-item:hover {
+            background: #eff6ff;
+        }
+        .contact-item a {
+            display: block;
+            color: #1e40af;
+            font-weight: 500;
+            text-decoration: none;
+        }
+        .help-icon {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            line-height: 16px;
+            text-align: center;
+            background: #3b82f6;
+            color: white;
+            border-radius: 50%;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-left: 4px;
+            text-decoration: none;
+        }
+        .help-icon:hover {
+            background: #1e40af;
+        }
+        .model-recommendation {
+            background: #ecfdf5;
+            border-radius: 6px;
+            padding: 0.5rem;
+            margin-top: 0.4rem;
+            font-size: 0.75rem;
+            border-left: 3px solid #10b981;
+        }
+        .footer {
+            background: #f1f5f9;
+            text-align: center;
+            padding: 0.8rem 1.5rem;
+            font-size: 0.75rem;
+            color: #64748b;
+            border-top: 1px solid #e2e8f0;
+        }
+        .login-mask {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .login-box {
+            background: #fff;
+            padding: 2.2rem;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        .login-box h2 {
+            color: #1e40af;
+            margin-bottom: 0.8rem;
+            font-size: 1.5rem;
+        }
+        .login-box p {
+            font-size: 0.95rem;
+            margin-bottom: 1.2rem;
+            color: #475569;
+        }
+        .login-box input {
+            width: 100%;
+            padding: 0.8rem;
+            margin: 0.8rem 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 1rem;
+            height: 44px;
+        }
+        .login-box button {
+            padding: 0.8rem 2.5rem;
+            font-size: 1rem;
+        }
+        .login-error {
+            color: #dc2626;
+            margin-top: 0.8rem;
+            font-size: 0.85rem;
+            display: none;
+        }
+        .result-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+            padding-left: 0.6rem;
+            border-left: 3px solid #3b82f6;
+        }
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                position: static;
+                height: auto;
+                order: -1;
+            }
+            .contact-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .eval-dimensions {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 768px) {
+            .options-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .main-content {
+                padding: 1rem;
+            }
+            button {
+                width: 100%;
+                padding: 0.85rem 2rem;
+                font-size: 1rem;
+            }
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="loginMask" class="login-mask">
+    <div class="login-box">
+        <h2>🔒 工具权限验证</h2>
+        <p>输入购买获取的专属激活码/管理员密钥登录使用</p>
+        <input type="text" id="codeInput" placeholder="请输入激活码">
+        <button onclick="login()">确认登录</button>
+        <p class="login-error" id="loginError">激活码无效，请重新输入</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1>📚 智能开题报告生成器</h1>
+    </div>
+    
+    <div class="main-content">
+        <div class="left-content">
+            <!-- 全新使用说明卡片 -->
+            <div class="notice-card">
+                <p><span class="icon">✅</span> 如果你已经确定了论文题目 → 直接填写下方 <strong>必填项</strong>，系统将为你定制完整报告。</p>
+                <p><span class="icon">💡</span> 如果你只确定了 X 和 Y → 填写后系统会先为你补充<strong>研究空白、创新点建议和推荐题目</strong>。</p>
+                <p><span class="icon">📚</span> 如果你完全没有方向 → <a href="http://xhslink.com/o/1s6feWv7zws" target="_blank"><strong>点击这里免费获取</strong></a> 国贸经管金融实证选题库（202605版）。</p>
+                <p><span class="icon">📎</span> 本工具不自动生成技术路线图，<a href="http://xhslink.com/o/33ldy3cGglp" target="_blank">点击获取模板（小红书）</a> 或 <a href="https://mobile.yangkeduo.com/goods.html?goods_id=953584811010" target="_blank">点击获取模板（拼多多）</a>。</p>
+            </div>
+
+            <!-- 6个必填项 前两行 每行3个 -->
+            <div class="required-section">
+                <div class="required-title">⭐ 必填项（全部填写才能生成）</div>
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>所在学校</label>
+                        <input type="text" id="school" placeholder="请填写你的院校名称">
+                    </div>
+                    <div class="input-group">
+                        <label>所学专业</label>
+                        <input type="text" id="major" placeholder="请填写你的专业名称">
+                    </div>
+                    <div class="input-group">
+                        <label>学历阶段</label>
+                        <select id="degree">
+                            <option value="">请选择学历</option>
+                            <option value="本科">本科</option>
+                            <option value="学术型硕士">学术型硕士</option>
+                            <option value="专业型硕士">专业型硕士</option>
+                            <option value="博士">博士</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>报告篇幅</label>
+                        <select id="reportLength">
+                            <option value="">请选择篇幅</option>
+                            <option value="short">精简版（3000字内，本科简易版）</option>
+                            <option value="normal" selected>标准版（4000-6000字，通用推荐）</option>
+                            <option value="detail">详细版（6000-8000字，本科严标/专硕）</option>
+                            <option value="full">完整版（8000字以上，学硕/博士）</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>自变量 X</label>
+                        <input type="text" id="varX" placeholder="例：数字化转型程度">
+                    </div>
+                    <div class="input-group">
+                        <label>因变量 Y</label>
+                        <input type="text" id="varY" placeholder="例：全要素生产率">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 选填项 后两行 每行3个 -->
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>中介变量 M（可选）</label>
+                    <input type="text" id="mediator" placeholder="例：融资约束">
+                </div>
+                <div class="input-group">
+                    <label>调节变量 Z（可选）</label>
+                    <input type="text" id="moderator" placeholder="例：产权性质">
+                </div>
+                <div class="input-group">
+                    <label>理论基础 <span class="tip-text">【多选 | 其他用逗号分隔】</span></label>
+                    <div class="options-grid" id="theoryGrid">
+                        <label><input type="checkbox" value="资源基础理论"> 资源基础</label>
+                        <label><input type="checkbox" value="代理理论"> 代理理论</label>
+                        <label><input type="checkbox" value="信号传递理论"> 信号传递</label>
+                        <label><input type="checkbox" value="技术创新理论"> 技术创新</label>
+                        <label><input type="checkbox" value="制度理论"> 制度理论</label>
+                        <label><input type="checkbox" value="其他" id="theoryOtherCheckbox"> 其他</label>
+                    </div>
+                    <input type="text" id="theoryOther" class="other-input" placeholder="多个用英文逗号分隔" style="display:none;">
+                </div>
+                <div class="input-group">
+                    <label>控制变量 <span class="tip-text">【多选 | 其他用逗号分隔】</span></label>
+                    <div class="options-grid" id="controlGrid">
+                        <label><input type="checkbox" value="企业规模"> 企业规模</label>
+                        <label><input type="checkbox" value="资产负债率"> 资产负债率</label>
+                        <label><input type="checkbox" value="ROA"> ROA</label>
+                        <label><input type="checkbox" value="企业年龄"> 企业年龄</label>
+                        <label><input type="checkbox" value="营业收入增长率"> 营收增长</label>
+                        <label><input type="checkbox" value="其他" id="controlOtherCheckbox"> 其他</label>
+                    </div>
+                    <input type="text" id="controlOther" class="other-input" placeholder="多个用英文逗号分隔" style="display:none;">
+                </div>
+                <div class="input-group">
+                    <label>数据类型 
+                        <a href="https://pan.baidu.com/s/1SeEZpMO-dLspZNsfyuSBIw?pwd=self" target="_blank" class="help-icon" title="点击查看数据类型详细解释">?</a>
+                    </label>
+                    <select id="dataType">
+                        <option value="">请选择</option>
+                        <option value="面板数据">面板数据（多年多主体）</option>
+                        <option value="横截面数据">横截面数据</option>
+                        <option value="时间序列">时间序列</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>推荐模型（系统自动推荐）</label>
+                    <input type="text" id="recommendModel" placeholder="系统将自动推荐" readonly style="background: #f1f5f9; cursor: not-allowed;">
+                    <div id="modelTip" class="model-recommendation" style="display:none;">
+                        💡 系统将根据你的设置自动推荐最适合的计量模型
+                    </div>
+                </div>
+            </div>
+
+            <!-- 一键生成按钮 -->
+            <div class="row-buttons">
+                <button id="generateBtn">✨ 一键生成开题报告</button>
+            </div>
+
+            <div id="loading" class="loading">
+                <div class="loading-spinner"></div>
+                <p>正在生成规范开题报告 + 检索真实核心文献，预计耗时25-35秒...</p>
+            </div>
+
+            <div id="resultArea" style="display: none;">
+                <!-- 合并后的评估+建议 一个框 -->
+                <div class="result-title">📊 选题综合评估与写作建议</div>
+                <div id="evalAdvicePanel" class="eval-advice-card"></div>
+
+                <div class="result-title">📄 开题报告在线预览</div>
+                <div id="reportContent" class="result-card"></div>
+
+                <div class="result-title">📖 参考文献（近5年核心期刊，点击直接查看原文）</div>
+                <div id="refList" class="ref-list"></div>
+
+                <div style="margin-top: 1rem; text-align: center;">
+                    <button id="exportBtn" class="btn-secondary">📥 导出 Word 文档</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 侧边栏全新样式 -->
+        <div class="sidebar">
+            <div class="sidebar-card">
+                <h4>📌 使用须知</h4>
+                <div class="usage-notes">
+                    <p>1. 本工具基于多年实证经验及AI辅助开发，生成内容仅供参考，请务必根据实际研究情况及学校导师要求调整核实。</p>
+                    <p>2. 每个激活码仅限一台设备激活（基于浏览器存储），请勿清除缓存或更换浏览器。</p>
+                    <p>3. 报告中引用的文献均来自CrossRef官方学术数据库，点击链接可直接查看论文原文。</p>
+                </div>
+            </div>
+            
+            <div class="sidebar-card">
+                <h4>📞 联系我 & 获取资源</h4>
+                <div class="contact-grid">
+                    <div class="contact-item">
+                        📕 小红书<br>
+                        <a href="https://www.xiaohongshu.com/user/profile/63a7c8a9000000001f02e8a5" target="_blank">@Apollo慢慢儿学</a>
+                    </div>
+                    <div class="contact-item">
+                        💬 微信<br>
+                        <a href="weixin://contacts/profile/Apollo_study">Apollo_study</a>
+                    </div>
+                    <div class="contact-item">
+                        🛒 拼多多<br>
+                        <a href="https://mobile.yangkeduo.com/goods.html?goods_id=953584811010" target="_blank">实证小铺开张咯</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© 2026 版权所有 | 个人所有，侵权必究</p>
+    </div>
+</div>
+
+<script>
+    // 自动识别当前域名，部署不用改
+    const LOCAL_API = window.location.protocol + "//" + window.location.host;
+    const ADMIN_CODE = "ApolloAdmin2026";
+    let finalReport = "";
+
+    function getFingerprint() {
+        const ua = navigator.userAgent;
+        const scr = screen.width + "-" + screen.height;
+        const tz = new Date().getTimezoneOffset();
+        return btoa(ua + scr + tz);
+    }
+    const deviceFp = getFingerprint();
+
+    async function login() {
+        const code = document.getElementById("codeInput").value.trim();
+        const errorTip = document.getElementById("loginError");
+        errorTip.style.display = "none";
+
+        if (!code) {
+            errorTip.innerText = "请输入激活码";
+            errorTip.style.display = "block";
+            return;
+        }
+
+        if (code === ADMIN_CODE) {
+            document.getElementById("loginMask").style.display = "none";
+            return;
+        }
+
+        try {
+            const res = await fetch(`${LOCAL_API}/api/activate`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ code: code, fingerprint: deviceFp })
+            });
+            const data = await res.json();
+            if (data.status === 1) {
+                document.getElementById("loginMask").style.display = "none";
+            } else {
+                errorTip.innerText = data.msg;
+                errorTip.style.display = "block";
+            }
+        } catch (err) {
+            errorTip.innerText = "连接服务失败，请稍后重试";
+            errorTip.style.display = "block";
+        }
+    }
+
+    const theoryOtherCheck = document.getElementById('theoryOtherCheckbox');
+    const theoryOtherInput = document.getElementById('theoryOther');
+    theoryOtherCheck.addEventListener('change', e => {
+        theoryOtherInput.style.display = e.target.checked ? 'block' : 'none';
+    });
+    
+    const controlOtherCheck = document.getElementById('controlOtherCheckbox');
+    const controlOtherInput = document.getElementById('controlOther');
+    controlOtherCheck.addEventListener('change', e => {
+        controlOtherInput.style.display = e.target.checked ? 'block' : 'none';
+    });
+
+    document.getElementById('recommendModel').addEventListener('focus', function() {
+        document.getElementById('modelTip').style.display = 'block';
+    });
+
+    function autoRecommendModel() {
+        const dataType = document.getElementById('dataType').value;
+        const mediator = document.getElementById('mediator').value.trim();
+        const moderator = document.getElementById('moderator').value.trim();
+        let recommendedModel = '';
+        if (dataType === '面板数据') {
+            recommendedModel = mediator && moderator ? '双向固定效应+中介+调节' :
+                              mediator ? '双向固定效应+中介效应' :
+                              moderator ? '双向固定效应+调节效应' : '双向固定效应模型';
+        } else if (dataType === '横截面数据') {
+            recommendedModel = 'OLS回归模型';
+            if(mediator) recommendedModel += ' + 中介效应';
+            if(moderator) recommendedModel += ' + 调节效应';
+        } else if (dataType === '时间序列') {
+            recommendedModel = 'VAR模型 / ARIMA模型';
+        }
+        document.getElementById('recommendModel').value = recommendedModel;
+    }
+
+    document.getElementById('dataType').addEventListener('change', autoRecommendModel);
+    document.getElementById('mediator').addEventListener('input', autoRecommendModel);
+    document.getElementById('moderator').addEventListener('input', autoRecommendModel);
+
+    async function requestLocalApi(path, data) {
+        const res = await fetch(`${LOCAL_API}${path}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+            timeout: 180000  // 3分钟超时
+        });
+        return await res.json();
+    }
+
+    // 格式化评估+建议
+    function formatEvalAdviceContent(evalContent, adviceContent) {
+        const difficultyMatch = evalContent.match(/难易程度[：:](.*?)(?=\n2|$)/s);
+        const difficulty = difficultyMatch ? difficultyMatch[1].trim() : "暂无整体评估";
+        
+        const dimensions = [
+            {key: "创新水平", title: "选题创新水平"},
+            {key: "数据获取", title: "数据获取难度"},
+            {key: "模型难度", title: "计量模型难度"},
+            {key: "结果显著性", title: "结果显著性预判"}
+        ];
+
+        let html = `<div class="eval-overview">📌 整体评估：${difficulty}</div>`;
+        html += '<div class="eval-dimensions">';
+        
+        dimensions.forEach(dim => {
+            const regex = new RegExp(`${dim.key}[：:](.*?)(?=\\n\\d|$)`, 's');
+            const match = evalContent.match(regex);
+            const text = match ? match[1].trim() : "暂无评估";
+            html += `
+                <div class="eval-item">
+                    <h5>${dim.title}</h5>
+                    <p>${text}</p>
+                </div>
+            `;
+        });
+        
+        html += '</div>';
+        
+        html += '<div class="advice-section">';
+        html += '<h5>💡 写作建议</h5>';
+        const cleanAdvice = adviceContent.replace(/#/g, "").replace(/\*\*/g, "").trim();
+        html += `<p>${cleanAdvice}</p>`;
+        html += '</div>';
+        
+        return html;
+    }
+
+    // 优化后的生成逻辑
+    async function generateReport() {
+        const generateBtn = document.getElementById('generateBtn');
+        generateBtn.disabled = true;
+        generateBtn.innerText = "正在生成中...";
+
+        const school = document.getElementById('school').value.trim() || "某某大学";
+        const major = document.getElementById('major').value.trim();
+        const degree = document.getElementById('degree').value.trim();
+        const varX = document.getElementById('varX').value.trim();
+        const varY = document.getElementById('varY').value.trim();
+        const dataType = document.getElementById('dataType').value;
+        const reportLength = document.getElementById('reportLength').value;
+
+        // 必填项校验
+        if (!school || !major || !degree || !reportLength || !varX || !varY || !dataType) {
+            alert('请填写所有必填项：学校、专业、学历、篇幅、自变量X、因变量Y、数据类型');
+            generateBtn.disabled = false;
+            generateBtn.innerText = "✨ 一键生成开题报告";
+            return;
+        }
+
+        let theories = [];
+        document.querySelectorAll('#theoryGrid input:checked').forEach(cb => {
+            if (cb.value !== '其他') theories.push(cb.value);
+        });
+        if (theoryOtherInput.value.trim()) {
+            theories = theories.concat(theoryOtherInput.value.trim().split(',').map(item=>item.trim()).filter(Boolean));
+        }
+        let controls = [];
+        document.querySelectorAll('#controlGrid input:checked').forEach(cb => {
+            if (cb.value !== '其他') controls.push(cb.value);
+        });
+        if (controlOtherInput.value.trim()) {
+            controls = controls.concat(controlOtherInput.value.trim().split(',').map(item=>item.trim()).filter(Boolean));
+        }
+
+        const mediator = document.getElementById('mediator').value.trim();
+        const moderator = document.getElementById('moderator').value.trim();
+        const model = document.getElementById('recommendModel').value.trim();
+        const paperTitle = `${varX}对${varY}的影响研究——基于${major}视角`;
+
+        let lengthRule = "";
+        if(reportLength === "short"){
+            lengthRule = "全文严格控制在3000字以内，精简凝练，重点突出";
+        }else if(reportLength === "normal"){
+            lengthRule = "全文4000-6000字，内容完整，符合通用学术要求";
+        }else if(reportLength === "detail"){
+            lengthRule = "全文6000-8000字，文献综述深度扩充，论述详实";
+        }else if(reportLength === "full"){
+            lengthRule = "全文8000字以上，硕博标准，全板块深度展开，论证充分";
+        }
+
+        document.getElementById('loading').style.display = 'block';
+        document.getElementById('resultArea').style.display = 'none';
+        // 清空之前的结果
+        document.getElementById('evalAdvicePanel').innerHTML = "";
+        document.getElementById('reportContent').innerText = "";
+        document.getElementById('refList').innerHTML = "";
+
+        try {
+            // 1. 生成选题评估
+            document.getElementById('loading').querySelector('p').innerText = "正在生成选题评估...";
+            const evalRes = await requestLocalApi("/api/generate", {
+                prompt: `
+院校：${school}，专业：${major}，学历：${degree}
+针对自变量${varX}、因变量${varY}，中介${mediator || '无'}，调节${moderator || '无'}，理论基础${theories.join('、') || '通用'}，控制变量${controls.join('、') || '通用'}，数据类型${dataType}，计量模型${model}，严格按以下5个维度输出评估，每个维度单独一行，开头标注维度名：
+1.难易程度：用一句话总结整体写作与实证难度，说明是否适合该学历阶段
+2.创新水平：分析现有研究缺口，列出2个具体可行的创新切入点
+3.数据获取：说明数据获取难易程度，列出2个主要数据库渠道
+4.模型难度：评价建模、运算、调试的难度高低
+5.结果显著性：预判最终实证结果是否容易出现显著结果
+不要使用任何星号、引号或特殊符号，语言简洁专业。
+`,
+                type: "eval"
+            });
+
+            if (evalRes.status !== 1) {
+                throw new Error(`选题评估生成失败：${evalRes.msg}`);
+            }
+
+            // 2. 生成写作建议
+            document.getElementById('loading').querySelector('p').innerText = "正在生成写作建议...";
+            const adviceRes = await requestLocalApi("/api/generate", {
+                prompt: `
+针对${paperTitle}这一选题，给出3条具体可操作的写作建议，每条不超过50字，不要使用任何特殊符号，直接分点输出。
+`,
+                type: "advice"
+            });
+
+            if (adviceRes.status !== 1) {
+                throw new Error(`写作建议生成失败：${adviceRes.msg}`);
+            }
+
+            // 合并评估和建议
+            document.getElementById("evalAdvicePanel").innerHTML = formatEvalAdviceContent(evalRes.content, adviceRes.content);
+
+            // 3. 生成开题报告主体
+            document.getElementById('loading').querySelector('p').innerText = "正在生成开题报告主体...";
+            const reportRes = await requestLocalApi("/api/generate", {
+                prompt: `
+院校：${school}，专业：${major}，学历阶段：${degree}
+论文题目：${paperTitle}
+${lengthRule}
+你是经管类实证论文专业导师，严格按学术规范输出一份完整的开题报告，结构如下：
+
+一、选题背景与意义
+1.1 选题背景：结合当前宏观经济环境、行业发展趋势和政策背景，阐述研究的现实背景
+1.2 研究意义：分理论意义和实践意义两部分展开论述
+
+二、国内外研究现状与文献综述
+（结构灵活，可根据选题特点选择按国内/国外分、按研究主题分或按时间线分）
+2.1 相关领域研究现状：系统归纳总结该领域已取得的核心研究成果
+2.2 研究现状评述：分析现有研究存在的不足、争议点和空白领域
+2.3 未来研究展望：结合本选题，对该领域未来的发展方向和研究趋势提出自己的观点
+
+三、研究内容与研究方法
+3.1 研究内容：分点阐述本文的主要研究内容，逻辑清晰
+3.2 研究方法：详细说明本文采用的研究方法，重点阐述计量模型的选择依据
+3.3 计量模型设定：写出具体的模型公式，说明每个变量的含义和测量方法
+    基准回归模型：Y = α₀ + α₁X + ΣαᵢControls + ε
+    ${mediator ? `中介效应模型：M = β₀ + β₁X + ΣβᵢControls + ε；Y = γ₀ + γ₁X + γ₂M + ΣγᵢControls + ε` : ''}
+    ${moderator ? `调节效应模型：Y = δ₀ + δ₁X + δ₂Z + δ₃X*Z + ΣδᵢControls + ε` : ''}
+
+四、研究创新点
+根据用户实际选择的变量和模型，列出2-3个具体的创新点，不要提及用户未选择的中介或调节变量
+
+五、研究进度安排
+分学期/月份列出详细的研究进度，符合${degree}的时间要求
+
+语言正式学术化，避免口语化和空话，内容充实有条理，所有标题统一使用"一、"、"1."、"1.1"格式，不要使用任何星号、井号或特殊符号。
+`,
+                type: "report"
+            });
+
+            if (reportRes.status !== 1) {
+                throw new Error(`开题报告生成失败：${reportRes.msg}`);
+            }
+
+            finalReport = reportRes.content;
+            document.getElementById('reportContent').innerText = reportRes.content;
+
+            // 4. 生成真实参考文献
+            document.getElementById('loading').querySelector('p').innerText = "正在检索真实核心文献（这一步最慢，请稍候）...";
+            const refRes = await requestLocalApi("/api/generate", {
+                prompt: "",
+                type: "ref",
+                x: varX,
+                y: varY
+            });
+
+            if (refRes.status !== 1) {
+                throw new Error(`参考文献生成失败：${refRes.msg}`);
+            }
+
+            document.getElementById('refList').innerHTML = refRes.content;
+
+            window.exportData = {
+                school: school,
+                title: paperTitle,
+                content: finalReport,
+                refs: document.getElementById('refList').innerText
+            };
+
+            document.getElementById('resultArea').style.display = 'block';
+            alert("生成完成！");
+
+        } catch (err) {
+            console.error(err);
+            alert(`生成失败：${err.message}`);
+        } finally {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('loading').querySelector('p').innerText = "正在生成规范开题报告 + 检索真实核心文献，预计耗时25-35秒...";
+            generateBtn.disabled = false;
+            generateBtn.innerText = "✨ 一键生成开题报告";
+        }
+    }
+
+    function exportWord() {
+        if (!window.exportData) { 
+            alert('请先生成报告'); 
+            return; 
+        }
+        fetch(`${LOCAL_API}/api/download`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(window.exportData)
+        })
+        .then(res => {
+            if (!res.ok) {
+                throw new Error('导出失败');
+            }
+            return res.blob();
+        })
+        .then(blob => {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${window.exportData.title}.docx`;
+            a.click();
+            URL.revokeObjectURL(blob);
+        })
+        .catch(err => {
+            alert('导出失败，请稍后重试');
+            console.error(err);
+        });
+    }
+
+    document.getElementById('generateBtn').addEventListener('click', generateReport);
+    document.getElementById('exportBtn').addEventListener('click', exportWord);
+</script>
+</body>
+</html>

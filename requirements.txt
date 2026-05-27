@@ -1,0 +1,8 @@
+flask
+flask-cors
+python-docx
+requests
+fuzzywuzzy
+python-Levenshtein
+aiohttp
+gunicorn
